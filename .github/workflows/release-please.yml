@@ -13,7 +13,7 @@ permissions:
 jobs:
   release-please:
     name: Create Release PR
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5
         id: release
