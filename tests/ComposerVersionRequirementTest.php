@@ -14,13 +14,13 @@ use Composer\Script\ScriptEvents;
 use Deviantintegral\ComposerGavel\ComposerVersionRequirement;
 use Deviantintegral\ComposerGavel\Exception\ConstraintException;
 use org\bovigo\vfs\vfsStream;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @class ComposerVersionRequirementTest
- *
- * @coversDefaultClass \Deviantintegral\ComposerGavel\ComposerVersionRequirement
  */
+#[CoversClass(ComposerVersionRequirement::class)]
 class ComposerVersionRequirementTest extends TestCase
 {
     /**
@@ -47,9 +47,6 @@ class ComposerVersionRequirementTest extends TestCase
         putenv('COMPOSER');
     }
 
-    /**
-     * @covers ::getSubscribedEvents
-     */
     public function testGetSubscribedEvents(): void
     {
         $this->assertEquals([
@@ -60,14 +57,11 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that a missing version constraint during install touches nothing.
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
      */
     public function testCheckNoComposerVersionInstall(): void
     {
-        /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
-        $composer = $this->getMockBuilder(Composer::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&Composer $composer */
+        $composer = $this->createStub(Composer::class);
 
         /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
         $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
@@ -90,9 +84,6 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that dev releases of composer don't fail.
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
      */
     public function testCheckComposerDev(): void
     {
@@ -112,9 +103,6 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that snapshot releases of composer don't fail.
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
      */
     public function testCheckComposerSnapshot(): void
     {
@@ -134,9 +122,6 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that uppercase snapshot releases are detected (case insensitive).
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
      */
     public function testCheckComposerSnapshotUppercase(): void
     {
@@ -156,23 +141,20 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that a version with a prefix is not detected as a snapshot.
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
      */
     public function testCheckComposerSnapshotWithPrefixIsNotSnapshot(): void
     {
         /** @var SnapshotComposerWithPrefix $composer */
         $composer = new SnapshotComposerWithPrefix();
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
-        $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&RootPackageInterface $package */
+        $package = $this->createStub(RootPackageInterface::class);
         $composer->setPackage($package);
 
         $package->method('getExtra')->willReturn(['composer-version' => '^2.0']);
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&IOInterface $io */
-        $io = $this->getMockBuilder(IOInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&IOInterface $io */
+        $io = $this->createStub(IOInterface::class);
 
         $vr = new ComposerVersionRequirement();
         $vr->activate($composer, $io);
@@ -188,23 +170,20 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that a version with a suffix is not detected as a snapshot.
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
      */
     public function testCheckComposerSnapshotWithSuffixIsNotSnapshot(): void
     {
         /** @var SnapshotComposerWithSuffix $composer */
         $composer = new SnapshotComposerWithSuffix();
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
-        $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&RootPackageInterface $package */
+        $package = $this->createStub(RootPackageInterface::class);
         $composer->setPackage($package);
 
         $package->method('getExtra')->willReturn(['composer-version' => '^2.0']);
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&IOInterface $io */
-        $io = $this->getMockBuilder(IOInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&IOInterface $io */
+        $io = $this->createStub(IOInterface::class);
 
         $vr = new ComposerVersionRequirement();
         $vr->activate($composer, $io);
@@ -220,23 +199,15 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that a missing version constraint during update is added.
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
-     * @covers ::writeConstraint
      */
     public function testCheckAddComposerVersionUpdate(): void
     {
         /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
         $composer = $this->getMockBuilder(Composer::class)->getMock();
         $version = $composer::VERSION;
-        $repositoryManager = $this->getMockBuilder(RepositoryManager::class)
-        ->disableOriginalConstructor()
-        ->getMock();
+        $repositoryManager = $this->createStub(RepositoryManager::class);
         $composer->method('getRepositoryManager')->willReturn($repositoryManager);
-        $installationManager = $this->getMockBuilder(InstallationManager::class)
-          ->disableOriginalConstructor()
-          ->getMock();
+        $installationManager = $this->createStub(InstallationManager::class);
         $composer->method('getInstallationManager')->willReturn($installationManager);
 
         /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
@@ -280,16 +251,13 @@ class ComposerVersionRequirementTest extends TestCase
         $this->assertEquals(['extra' => $extra], $composerJson->read());
     }
 
-    /**
-     * @covers ::checkComposerVersion
-     */
     public function testConstraintPasses(): void
     {
-        /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
-        $composer = $this->getMockBuilder(Composer::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&Composer $composer */
+        $composer = $this->createStub(Composer::class);
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
-        $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&RootPackageInterface $package */
+        $package = $this->createStub(RootPackageInterface::class);
         $composer->method('getPackage')->willReturn($package);
 
         // This matches the constraint in require-dev in composer.json.
@@ -306,16 +274,13 @@ class ComposerVersionRequirementTest extends TestCase
         $vr->checkComposerVersion($event);
     }
 
-    /**
-     * @covers ::checkComposerVersion
-     */
     public function testConstraintFails(): void
     {
-        /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
-        $composer = $this->getMockBuilder(Composer::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&Composer $composer */
+        $composer = $this->createStub(Composer::class);
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
-        $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&RootPackageInterface $package */
+        $package = $this->createStub(RootPackageInterface::class);
         $composer->method('getPackage')->willReturn($package);
 
         // Derive the constraint from the running Composer version so the test
@@ -325,8 +290,8 @@ class ComposerVersionRequirementTest extends TestCase
         $constraint = '> '.$version;
         $package->method('getExtra')->willReturn(['composer-version' => $constraint]);
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&IOInterface $io */
-        $io = $this->getMockBuilder(IOInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&IOInterface $io */
+        $io = $this->createStub(IOInterface::class);
 
         $vr = new ComposerVersionRequirement();
         $vr->activate($composer, $io);
@@ -337,9 +302,6 @@ class ComposerVersionRequirementTest extends TestCase
         $vr->checkComposerVersion($event);
     }
 
-    /**
-     * @covers ::validate
-     */
     public function testValidate(): void
     {
         $vr = new ComposerVersionRequirement();
@@ -349,9 +311,6 @@ class ComposerVersionRequirementTest extends TestCase
         $this->assertTrue($validator('1'));
     }
 
-    /**
-     * @covers ::validate
-     */
     public function testValidateFalse(): void
     {
         $vr = new ComposerVersionRequirement();
@@ -360,9 +319,6 @@ class ComposerVersionRequirementTest extends TestCase
         $this->assertFalse($validator('n'));
     }
 
-    /**
-     * @covers ::validate
-     */
     public function testValidateInvalid(): void
     {
         $vr = new ComposerVersionRequirement();
@@ -372,13 +328,10 @@ class ComposerVersionRequirementTest extends TestCase
         $validator('invalid');
     }
 
-    /**
-     * @covers ::writeConstraint
-     */
     public function testComposerJsonFileNotReadable(): void
     {
-        /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
-        $composer = $this->getMockBuilder(Composer::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&Composer $composer */
+        $composer = $this->createStub(Composer::class);
 
         /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
         $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
@@ -407,8 +360,8 @@ class ComposerVersionRequirementTest extends TestCase
 
     public function testComposerJsonFileNotWritable(): void
     {
-        /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
-        $composer = $this->getMockBuilder(Composer::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&Composer $composer */
+        $composer = $this->createStub(Composer::class);
 
         /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
         $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
@@ -437,8 +390,6 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that the lockfile path is correctly computed for non-.json composer files.
-     *
-     * @covers ::writeConstraint
      */
     public function testLockfilePathForNonJsonComposerFile(): void
     {
@@ -449,13 +400,9 @@ class ComposerVersionRequirementTest extends TestCase
 
         /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
         $composer = $this->getMockBuilder(Composer::class)->getMock();
-        $repositoryManager = $this->getMockBuilder(RepositoryManager::class)
-          ->disableOriginalConstructor()
-          ->getMock();
+        $repositoryManager = $this->createStub(RepositoryManager::class);
         $composer->method('getRepositoryManager')->willReturn($repositoryManager);
-        $installationManager = $this->getMockBuilder(InstallationManager::class)
-          ->disableOriginalConstructor()
-          ->getMock();
+        $installationManager = $this->createStub(InstallationManager::class);
         $composer->method('getInstallationManager')->willReturn($installationManager);
 
         /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
@@ -481,8 +428,8 @@ class ComposerVersionRequirementTest extends TestCase
               $this->assertEquals($expectedLockFile, $path);
           });
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&IOInterface $io */
-        $io = $this->getMockBuilder(IOInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&IOInterface $io */
+        $io = $this->createStub(IOInterface::class);
         $io->method('askAndValidate')->willReturn(true);
 
         $vr = new ComposerVersionRequirement();
@@ -494,20 +441,14 @@ class ComposerVersionRequirementTest extends TestCase
 
     /**
      * Test that the lockfile path is correctly computed from composer.json.
-     *
-     * @covers ::writeConstraint
      */
     public function testLockfilePathIsCorrectlyComputed(): void
     {
         /** @var \PHPUnit\Framework\MockObject\MockObject&Composer $composer */
         $composer = $this->getMockBuilder(Composer::class)->getMock();
-        $repositoryManager = $this->getMockBuilder(RepositoryManager::class)
-          ->disableOriginalConstructor()
-          ->getMock();
+        $repositoryManager = $this->createStub(RepositoryManager::class);
         $composer->method('getRepositoryManager')->willReturn($repositoryManager);
-        $installationManager = $this->getMockBuilder(InstallationManager::class)
-          ->disableOriginalConstructor()
-          ->getMock();
+        $installationManager = $this->createStub(InstallationManager::class);
         $composer->method('getInstallationManager')->willReturn($installationManager);
 
         /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
@@ -533,8 +474,8 @@ class ComposerVersionRequirementTest extends TestCase
               $this->assertEquals($expectedLockFile, $path);
           });
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&IOInterface $io */
-        $io = $this->getMockBuilder(IOInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&IOInterface $io */
+        $io = $this->createStub(IOInterface::class);
         $io->method('askAndValidate')->willReturn(true);
 
         $vr = new ComposerVersionRequirement();
