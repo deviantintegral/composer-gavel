@@ -27,7 +27,7 @@ class ComposerVersionRequirement implements PluginInterface, EventSubscriberInte
      */
     protected $io;
 
-    public function activate(Composer $composer, IOInterface $io)
+    public function activate(Composer $composer, IOInterface $io): void
     {
         $this->composer = $composer;
         $this->io = $io;
@@ -36,14 +36,14 @@ class ComposerVersionRequirement implements PluginInterface, EventSubscriberInte
     /**
      * @codeCoverageIgnore
      */
-    public function deactivate(Composer $composer, IOInterface $io)
+    public function deactivate(Composer $composer, IOInterface $io): void
     {
     }
 
     /**
      * @codeCoverageIgnore
      */
-    public function uninstall(Composer $composer, IOInterface $io)
+    public function uninstall(Composer $composer, IOInterface $io): void
     {
     }
 
@@ -148,7 +148,7 @@ class ComposerVersionRequirement implements PluginInterface, EventSubscriberInte
      */
     public function validate()
     {
-        return function ($answer) {
+        return static function ($answer) {
             $normalized = strtolower($answer);
             if (!\in_array($normalized, ['y', 'n', '1'], true)) {
                 throw new \RuntimeException("Enter 'y' or 'n'");
