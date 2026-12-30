@@ -56,7 +56,7 @@ jobs:
 
       - name: Code Coverage Annotation
         if: ${{ !inputs.skip_coverage_annotation }}
-        uses: ggilder/codecoverage@ae4850f3af863bd0a54e9934478998385ffad725 # v1
+        uses: ggilder/codecoverage@3ae5dbe5d9ec0c038f4863cb42d902c4a5f25ae8 # v1
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COVERAGE_FILE_PATH: build/logs/clover.xml
