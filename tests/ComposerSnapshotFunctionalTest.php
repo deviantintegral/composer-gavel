@@ -8,13 +8,14 @@ use Composer\Package\RootPackageInterface;
 use Composer\Script\Event;
 use Composer\Script\ScriptEvents;
 use Deviantintegral\ComposerGavel\ComposerVersionRequirement;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Functional test using the real Composer snapshot PHAR.
- *
- * @coversDefaultClass \Deviantintegral\ComposerGavel\ComposerVersionRequirement
  */
+#[CoversClass(ComposerVersionRequirement::class)]
 class ComposerSnapshotFunctionalTest extends TestCase
 {
     private const SNAPSHOT_PHAR = __DIR__.'/fixtures/composer-snapshot.phar';
@@ -69,12 +70,8 @@ class ComposerSnapshotFunctionalTest extends TestCase
      * VERSION constant to verify that the plugin correctly handles
      * snapshot versions (git commit hashes) by issuing a warning
      * instead of throwing an exception.
-     *
-     * @covers ::activate
-     * @covers ::checkComposerVersion
-     *
-     * @depends testSnapshotPharHasGitHashVersion
      */
+    #[Depends('testSnapshotPharHasGitHashVersion')]
     public function testComposerGavelWorksWithSnapshotRelease(): void
     {
         $snapshotVersion = $this->getSnapshotVersion();
@@ -92,8 +89,8 @@ class ComposerSnapshotFunctionalTest extends TestCase
         /** @var Composer $composer */
         $composer = new $className();
 
-        /** @var \PHPUnit\Framework\MockObject\MockObject&RootPackageInterface $package */
-        $package = $this->getMockBuilder(RootPackageInterface::class)->getMock();
+        /** @var \PHPUnit\Framework\MockObject\Stub&RootPackageInterface $package */
+        $package = $this->createStub(RootPackageInterface::class);
 
         // Set a composer-version constraint that would normally be checked
         $package->method('getExtra')->willReturn(['composer-version' => '^2.0']);
